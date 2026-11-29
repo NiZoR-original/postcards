@@ -1,3 +1,8 @@
+0.1.0.2 du 29/11/2026
+* NEW : Import en lot (Admin > Plus > Import en lot) depuis un tableur .xlsx et des photos en archives ZIP ou en images, rattachées par leur référence (FR-1234567.jpg, DE-47-FR_01.jpg…). Aperçu vérifié avant l'enregistrement, envoi carte par carte avec ses photos, cartes déjà présentes ignorées pour pouvoir reprendre un import interrompu.
+* NEW : Import en lot - calcul des distances manquantes pour les cartes avec une ville, comme le bouton « Calculer » d'une fiche ; choix dans une liste quand plusieurs localités éloignées portent le même nom.
+* BUGFIX : Calcul de distance - une ville saisie sous son nom anglais est trouvée même si son nom français diffère (Guangzhou / Canton), et les homonymes sont proposés du plus peuplé au moins peuplé.
+
 0.1.0.1 du 18/11/2026
 * BUGFIX : La galerie photo fermée reste invisible sur le site public et dans l’administration, même avec une ancienne feuille de style en cache.
 * UPDATE : Hong Kong et Macao affichés sous leur nom court. Le préfixe des références Postcrossing et Cardzilla renseigne l’origine des cartes reçues, et le suffixe Cardzilla renseigne la destination des cartes envoyées.
