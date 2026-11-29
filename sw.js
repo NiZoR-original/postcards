@@ -4,7 +4,7 @@ const racine = new URL(self.registration.scope);
 const prefixe = 'atlas-postal:' + racine.pathname + ':';
 const cacheActuel = prefixe + 'hors-ligne-v1';
 const ecranHorsLigne = new URL('assets/hors-ligne.html', racine).href;
-const pagesPubliques = new Set(['', 'index.php', 'usa-canada.php', 'france.php', 'carte.php', 'en-route.php', 'swaps.php', 'confidentialite.php']);
+const pagesPubliques = new Set(['', 'index.php', 'usa-canada.php', 'france.php', 'carte.php', 'en-route.php', 'swaps.php', 'statistiques.php', 'confidentialite.php']);
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheActuel).then(cache => cache.add(ecranHorsLigne)));
