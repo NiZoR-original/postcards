@@ -11,6 +11,7 @@ function entete_public(string $actif, string $titre = '', string $head_extra = '
         'france' => ['france.php', 'fa-map', 'nav_france', 'nav_france_court'],
         'en_route' => ['en-route.php', 'fa-truck-fast', 'nav_en_route', 'nav_en_route'],
         'swaps' => ['swaps.php', 'fa-right-left', 'nav_swaps', 'nav_swaps'],
+        'stats' => ['statistiques.php', 'fa-chart-simple', 'nav_stats', 'nav_stats_court'],
     ];
     ?>
 <!DOCTYPE html>

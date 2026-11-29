@@ -125,6 +125,39 @@ body.public {
 .atlas-cartes .vignette:hover { border-color: var(--primaire); }
 .public .liste-pays ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
 
+.tuiles-collection div { display: grid; align-content: start; gap: .2rem; }
+.tuiles-collection a { color: inherit; }
+.records-collection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .8rem;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  list-style: none;
+}
+.records-collection li {
+  display: grid;
+  gap: .2rem;
+  padding: .9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  color: var(--discret);
+  font-size: .85rem;
+}
+.records-collection strong { font-size: 1.35rem; color: var(--texte); }
+.records-collection a { color: var(--texte); overflow-wrap: anywhere; }
+.table-defilante { overflow-x: auto; }
+.table-stats-pays th[scope=row] {
+  font-size: inherit;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--texte);
+  white-space: nowrap;
+}
+.table-stats-pays .nombre { text-align: right; font-variant-numeric: tabular-nums; }
+.table-stats-pays thead .nombre { white-space: normal; min-width: 6rem; }
 .grille-en-route {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
