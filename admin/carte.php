@@ -2,36 +2,7 @@
 // Création / modification / suppression d'une carte.
 require_once __DIR__ . '/../includes/admin.php';
 
-const PLATEFORMES_CARTE = ['postcrossing', 'cardzilla', 'swap', 'autre'];
-const FORMATS_REFERENCE_CARTE = [
-    'postcrossing' => ['exemple' => 'FR-123456789', 'segments' => ['[A-Z]{2}', '[0-9]{1,9}']],
-    'cardzilla' => ['exemple' => 'FR-123456-AB', 'segments' => ['[A-Z]{2}', '[0-9]{1,9}', '[A-Z]{2}']],
-];
-
-function normaliser_reference_carte(string $plateforme, string $reference): ?string
-{
-    $segments = FORMATS_REFERENCE_CARTE[$plateforme]['segments'];
-    $motif = '(' . implode(')[\s-]*(', $segments) . ')';
-    if (!preg_match('/\A' . $motif . '\z/', strtoupper(trim($reference)), $groupes)) {
-        return null;
-    }
-    return implode('-', array_slice($groupes, 1));
-}
-
-function pays_reference_carte(string $plateforme, string $sens, ?string $reference): string
-{
-    if ($reference === null || !isset(FORMATS_REFERENCE_CARTE[$plateforme])
-        || ($sens === 'envoyee' && $plateforme !== 'cardzilla')) {
-        return '';
-    }
-    $normalisee = normaliser_reference_carte($plateforme, $reference);
-    if ($normalisee === null) {
-        return '';
-    }
-    $parties = explode('-', $normalisee);
-    $pays = $sens === 'envoyee' ? $parties[2] : $parties[0];
-    return pays_valide($pays) ? $pays : '';
-}
+require_once __DIR__ . '/../includes/cartes.php';
 
 $id = (int) ($_GET['id'] ?? 0);
 $c = null;
@@ -87,7 +58,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $lienSaisi = $c['lien'];
     }
     $distance = filter_var($_POST['distance_km'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 4294967295]]);
-    $motsCles = array_filter(array_map('trim', explode(',', champ('mots_cles', 1000) ?? '')), fn($mot) => $mot !== '');
     $sens = ($_POST['sens'] ?? '') === 'envoyee' ? 'envoyee' : 'recue';
     $paysSaisi = is_string($_POST['pays_code'] ?? null) ? strtoupper(trim($_POST['pays_code'])) : '';
     $data = [
@@ -104,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'distance_km' => $distance === false ? null : $distance,
         'titre' => champ('titre'),
         'description' => champ('description', 10000),
-        'mots_cles' => $motsCles ? implode(', ', array_unique($motsCles)) : null,
+        'mots_cles' => normaliser_mots_cles(champ('mots_cles', 1000)),
         'notes' => champ('notes', 10000),
         'publique' => !empty($_POST['publique']) ? 1 : 0,
     ];
