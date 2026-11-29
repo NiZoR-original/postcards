@@ -21,6 +21,12 @@
 .admin .sens-mobile { display: inline-block; margin-left: .35em; }
 .admin .liens-swaps-admin { display: flex; flex-wrap: wrap; gap: .5rem .85rem; align-items: center; }
 .admin .flash { overflow-wrap: anywhere; }
+.admin .pastille.erreur { background: var(--danger); color: #fff; }
+.admin .import-remarques { padding-left: 1.2rem; color: var(--discret); overflow-wrap: anywhere; }
+.admin .table-defilante { overflow-x: auto; margin-top: 1rem; }
+.admin .table-import td small { max-width: 32rem; }
+.admin .table-import tr[data-statut=existe] td { opacity: .6; }
+.admin #import-progression { flex: 1 1 12rem; }
 .admin .section-adresse { margin-top: 2rem; scroll-margin-top: 5rem; }
 .admin .calcul-distance {
   display: grid;

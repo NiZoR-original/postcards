@@ -24,10 +24,10 @@ csrf_verifier();
 $_SESSION['pc_last'] = time();
 session_write_close();
 
-function lieux_geocodes(string $terme, string $pays): array
+function lieux_geocodes(string $terme, string $pays, string $langue = 'fr'): array
 {
     $url = 'https://geocoding-api.open-meteo.com/v1/search?' . http_build_query([
-        'name' => $terme, 'countryCode' => $pays, 'count' => 12, 'language' => 'fr',
+        'name' => $terme, 'countryCode' => $pays, 'count' => 12, 'language' => $langue,
     ]);
     $requete = curl_init($url);
     curl_setopt_array($requete, [
@@ -48,6 +48,8 @@ function lieux_geocodes(string $terme, string $pays): array
         }
         $parties = array_unique(array_filter([$lieu['name'], $lieu['admin2'] ?? '', $lieu['admin1'] ?? '']));
         $lieux[] = [
+            'id' => $lieu['id'] ?? null,
+            'population' => (int) ($lieu['population'] ?? 0),
             'nom' => $lieu['name'],
             'libelle' => implode(' · ', $parties),
             'latitude' => (float) $lieu['latitude'],
@@ -57,12 +59,38 @@ function lieux_geocodes(string $terme, string $pays): array
     return $lieux;
 }
 
-function lieux_prioritaires(array $lieux, string $ville): array
+function lieux_exacts(array $lieux, string $ville): array
 {
     $comparateur = new Collator('fr');
     $comparateur->setStrength(Collator::PRIMARY);
-    $exacts = array_filter($lieux, fn($lieu) => $comparateur->compare($lieu['nom'], $ville) === 0);
-    return array_values($exacts ?: $lieux);
+    return array_values(array_filter($lieux, fn($lieu) => $comparateur->compare($lieu['nom'], $ville) === 0
+        || (isset($lieu['autre_nom']) && $comparateur->compare($lieu['autre_nom'], $ville) === 0)));
+}
+
+function lieux_prioritaires(array $lieux, string $ville): array
+{
+    $lieux = lieux_exacts($lieux, $ville) ?: $lieux;
+    // Le plus peuplé d'abord : c'est le plus souvent la bonne localité parmi des homonymes.
+    usort($lieux, fn($a, $b) => $b['population'] <=> $a['population']);
+    return array_map(fn($lieu) => array_diff_key($lieu, ['id' => true, 'population' => true, 'autre_nom' => true]), $lieux);
+}
+
+/**
+ * Les noms renvoyés sont localisés : en français, « Guangzhou » ne désigne qu'un village, la ville s'appelant « Canton ».
+ * Les correspondances exactes en anglais sont donc ajoutées à la recherche en français.
+ */
+function lieux_correspondant(string $recherche, string $ville, string $pays): array
+{
+    $lieux = lieux_geocodes($recherche, $pays);
+    foreach (lieux_exacts(lieux_geocodes($recherche, $pays, 'en'), $ville) as $lieu) {
+        $k = $lieu['id'] === null ? false : array_search($lieu['id'], array_column($lieux, 'id'), true);
+        if ($k === false) {
+            $lieux[] = $lieu;
+        } else {
+            $lieux[$k]['autre_nom'] = $lieu['nom']; // libellé français conservé (« Canton »)
+        }
+    }
+    return $lieux;
 }
 
 $pays = is_string($_POST['pays'] ?? null) ? strtoupper($_POST['pays']) : '';
@@ -90,7 +118,7 @@ try {
     $recherche = in_array($pays, PAYS_USA_CANADA, true) && is_string($subdivision) && subdivision_valide($subdivision, $pays)
         ? $ville . ', ' . substr($subdivision, 3)
         : $ville;
-    $correspondant = lieux_geocodes($recherche, $pays);
+    $correspondant = lieux_correspondant($recherche, $ville, $pays);
     if (!$domicile || !$correspondant) {
         $erreur = !$domicile
             ? 'Ton adresse n’a pas pu être localisée. Vérifie la ville et le code postal dans les paramètres.'

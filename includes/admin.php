@@ -19,6 +19,7 @@ function entete_admin(string $actif, string $titre): void
         'swaps' => ['swaps.php', 'fa-right-left', 'Swaps', 'Swaps'],
     ];
     $secondaire = [
+        'import' => ['import.php', 'fa-file-import', 'Import en lot'],
         'statistiques' => ['statistiques.php', 'fa-chart-column', 'Statistiques'],
         'parametres' => ['parametres.php', 'fa-gear', 'Paramètres'],
         'migrations' => ['migrations.php', 'fa-database', 'Migrations'],
